@@ -242,5 +242,14 @@ wp_update_post( array( 'ID' => $I['D'], 'post_excerpt' => '' ) );
 remove_all_filters( 'pre_option_caa_opzioni' );
 verifica( 'senza impostazioni salvate: tutte le spunte accese', caa_opzione( 'bilingue' ) . caa_opzione( 'veste' ) . caa_opzione( 'solo_arte' ) . caa_opzione( 'fuori_dai_motori' ) . caa_opzione( 'logo_immagine' ), '11111' );
 
+/* ===== monografie degli artisti ===== */
+$elenco = '<div class="wp-block-group caa-indice"><ul><li>Jean-Michel Basquiat (1960–1988)</li><li>Salvo (1947–2015)</li><li>Mr. (Masakazu Iwamoto) (1969)</li></ul></div>';
+$linkato = caa_collega_nomi( $elenco, array( 'jean-michel basquiat' => 'https://prova.test/basquiat/' ) );
+verifica( 'monografie: il nome con la monografia diventa un link', false !== strpos( $linkato, '<li><a href="https://prova.test/basquiat/">Jean-Michel Basquiat</a> (1960–1988)</li>' ), true );
+verifica( 'monografie: gli altri nomi restano come sono', false !== strpos( $linkato, '<li>Salvo (1947–2015)</li>' ) && false !== strpos( $linkato, '<li>Mr. (Masakazu Iwamoto) (1969)</li>' ), true );
+verifica( 'monografie: senza monografie o senza elenco, nulla cambia', caa_collega_nomi( $elenco, array() ) . caa_collega_nomi( '<li>Salvo (1947)</li>', array( 'salvo' => 'x' ) ), $elenco . '<li>Salvo (1947)</li>' );
+$mono = caa_monografie();
+verifica( 'monografie: la mappa ha le due lingue', is_array( $mono['it'] ) && is_array( $mono['en'] ), true );
+
 echo $ko ? "\n$ko PROVE FALLITE ($modo)\n" : "\ntutte superate ($modo)\n";
 exit( $ko ? 1 : 0 );

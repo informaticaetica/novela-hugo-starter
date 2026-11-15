@@ -1,7 +1,7 @@
 === Contemporary Art — veste grafica ===
 Requires at least: 5.6
 Tested up to: 6.9
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: MIT
 
 Veste "white cube" sopra il tema Koji, interruttore "solo arte", articoli in italiano e in inglese.
@@ -28,6 +28,9 @@ La classe «caa-indice» su un blocco Gruppo compone titoli e liste come un indi
 Non cancella e non modifica nessun contenuto. Disattivando il plugin il sito torna esattamente com'era.
 
 == Changelog ==
+
+= 1.7.0 =
+* Monografie degli artisti: nelle pagine Artisti / Artists, il nome di un artista diventa un link quando esiste la sua monografia (un articolo della categoria «artisti» il cui titolo comincia con il nome, seguito da due punti), nella lingua della pagina.
 
 = 1.6.0 =
 * Titolo della home in italiano e in inglese (modificabile nelle impostazioni), al posto del motto uguale per entrambe le lingue.

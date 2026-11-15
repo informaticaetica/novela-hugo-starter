@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Contemporary Art — veste grafica
  * Description:       Veste "white cube" sopra il tema Koji, interruttore che mostra al pubblico solo i contenuti d'arte, articoli in italiano e in inglese. Si regola da Impostazioni → Contemporary Art; disattivando il plugin il sito torna com'era.
- * Version:           1.6.0
+ * Version:           1.7.0
  * Requires at least: 5.6
  * Requires PHP:      7.0
  * License:           MIT
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CAA_VERSIONE', '1.6.0' );
+define( 'CAA_VERSIONE', '1.7.0' );
 
 /** Il logo dell'intestazione: l'ID dell'immagine nella libreria di WordPress (logo di contemporaryart.app). Se l'immagine non c'è più, l'intestazione torna al nome in caratteri. */
 define( 'CAA_LOGO_ID', 526 );
@@ -502,6 +502,58 @@ function caa_indirizzo_sicuro( $url ) {
 }
 add_filter( 'wpseo_canonical', 'caa_indirizzo_sicuro', 5 );
 add_filter( 'wpseo_opengraph_url', 'caa_indirizzo_sicuro', 5 );
+
+/* ---------- monografie degli artisti ---------- */
+
+/** Le monografie pubblicate (categoria «artisti»): nome dell'artista, cioè il titolo fino ai due punti e in minuscolo, → indirizzo; separate per lingua. */
+function caa_monografie() {
+	static $mappa = null;
+	if ( null === $mappa ) {
+		global $wpdb;
+		$mappa     = array( 'it' => array(), 'en' => array() );
+		$categoria = get_term_by( 'slug', 'artisti', 'category' );
+		if ( $categoria ) {
+			$ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->term_relationships} tr ON tr.object_id = p.ID WHERE p.post_type = 'post' AND p.post_status = 'publish' AND tr.term_taxonomy_id = %d", (int) $categoria->term_taxonomy_id ) );
+			foreach ( (array) $ids as $id ) {
+				$titolo = html_entity_decode( get_the_title( (int) $id ), ENT_QUOTES, 'UTF-8' );
+				$nome   = trim( (string) strtok( $titolo, ':' ) );
+				if ( '' !== $nome ) {
+					$mappa[ caa_e_inglese( (int) $id ) ? 'en' : 'it' ][ mb_strtolower( $nome ) ] = get_permalink( (int) $id );
+				}
+			}
+		}
+	}
+	return $mappa;
+}
+
+/** Nell'elenco degli artisti («Nome (anno)»), il nome diventa un link quando esiste la monografia. */
+function caa_collega_nomi( $contenuto, $monografie ) {
+	if ( ! $monografie || ! is_string( $contenuto ) || false === strpos( $contenuto, 'caa-indice' ) ) {
+		return $contenuto;
+	}
+	return preg_replace_callback(
+		'~<li>([^<(]+?) (\(\d{4}(?:–|&#8211;|-)?(?:\d{4})?\))</li>~u',
+		function ( $m ) use ( $monografie ) {
+			$chiave = mb_strtolower( html_entity_decode( trim( $m[1] ), ENT_QUOTES, 'UTF-8' ) );
+			return isset( $monografie[ $chiave ] ) ? '<li><a href="' . esc_url( $monografie[ $chiave ] ) . '">' . $m[1] . '</a> ' . $m[2] . '</li>' : $m[0];
+		},
+		$contenuto
+	);
+}
+
+function caa_collega_monografie( $contenuto ) {
+	if ( ! is_page() || ! caa_pubblico() || false === strpos( $contenuto, 'caa-indice' ) ) {
+		return $contenuto;
+	}
+	$tutte = caa_monografie();
+	if ( caa_bilingue() ) {
+		$mappa = caa_in_inglese() ? $tutte['en'] : $tutte['it'];
+	} else {
+		$mappa = array_merge( $tutte['it'], $tutte['en'] );
+	}
+	return caa_collega_nomi( $contenuto, $mappa );
+}
+add_filter( 'the_content', 'caa_collega_monografie', 12 );
 
 /* ---------- pagina delle impostazioni ---------- */
 

@@ -11,6 +11,12 @@ Da questo repository si gestiscono il sito WordPress contemporaryart.app (cartel
   - Traduzione fedele: stessi dati e stessi link dell'italiano.
   - Se arriva un articolo con le due lingue nella stessa pagina, va diviso: la parte inglese diventa l'articolo abbinato, quella italiana resta parola per parola.
   - Scelta mia, non del proprietario: le versioni inglesi si pubblicano con `_jetpack_dont_email_post_to_subs: true` e `jetpack_publicize_feature_enabled: false`, per non mandare due volte lo stesso articolo a iscritti e social.
+- **Monografie degli artisti** (15 nov 2026): categoria «Artisti» (slug `artisti`, ID 73), una coppia italiano/inglese per artista della lista in `wordpress/pagine/artisti.html`.
+  - Titolo «Nome Cognome: sottotitolo» (anche in inglese): il plugin trasforma in link il nome nelle pagine Artisti / Artists quando trova la monografia, nella lingua della pagina. Il nome nel titolo deve essere scritto come nell'elenco.
+  - Solo fatti verificati su fonti esterne, che si elencano in fondo all'articolo. I dati di mercato vengono dal rapporto Artprice 2026 (`wordpress/` non lo contiene: si scarica da `imgpublic.artprice.com/pdf/the-contemporary-art-market-report-2026.pdf`). Nessuna immagine di opere: solo copertine originali (`copertina-artisti`, ID 529).
+  - La data dell'articolo non può essere nel futuro rispetto all'ora del sito, altrimenti WordPress lo programma invece di pubblicarlo.
+  - Scelta mia, non del proprietario: senza email agli iscritti (`_jetpack_dont_email_post_to_subs: true`); la newsletter, se vuole, la decide lui.
+- **Backup su GitHub abbandonato** (15 nov 2026): il proprietario ha detto di lasciar perdere. Non riproporre la pianificazione settimanale; i file già salvati in `wordpress/backup/` restano come sono. Il file `.claude/settings.json` per le autorizzazioni permanenti non si può scrivere da una sessione (lo blocca il sistema): lo crea il proprietario.
 - **Il gioco online non si aggiorna** (sul sito il plugin «Notte in galleria» è alla 1.0.0) finché il proprietario non lo dice (12 nov 2026).
 - Sul sito, niente lunghe serie di modifiche una per una: il proprietario ha interrotto l'aggiornamento di 56 articoli uno alla volta. (Interpretazione mia: preferire una sola modifica al plugin.)
 

@@ -59,6 +59,11 @@ def copertina(motivo,nome):
     base.paste(logo_b,(40+32,675-pannello.height-40+24),logo_b)
     base.save(nome+'.png',optimize=True,colors=64)
     base.save(nome+'.webp',quality=70,method=6)
+def scalini(x,y):            # diagonali a gradini: la serie «Artisti»
+    c=((x//5)+(y//5))%6
+    if 52<=x<=66 and 6<=y<=20 and (x-59)**2+(y-13)**2<=49: return PAL[6]
+    return [PAL[0],PAL[1],PAL[2],PAL[3],PAL[4],PAL[5]][c]
 copertina(geometrico,'copertina-kandinsky')
 copertina(concentrico,'copertina-merz')
 copertina(tramonto,'copertina-investire')
+copertina(scalini,'copertina-artisti')
