@@ -1,7 +1,7 @@
 === Contemporary Art — veste grafica ===
 Requires at least: 5.6
 Tested up to: 6.9
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 License: MIT
 
 Veste "white cube" sopra il tema Koji, interruttore "solo arte", articoli in italiano e in inglese.
@@ -12,7 +12,8 @@ Cinque spunte, regolabili da Impostazioni → Contemporary Art:
 
 * Veste grafica: fondo bianco, testo nero, titoli grandi, linee sottili, accento blu Klein. Gli articoli senza copertina diventano cartelli tipografici.
 * Solo arte: nasconde da home, archivi, ricerca (anche con Relevanssi), feed, correlati (del tema e di Jetpack), «articolo precedente/successivo», indici e menu gli articoli scritti prima del 2026 (salvo quelli nelle categorie mostre, arte, artisti, opere, musei, gallerie), le categorie rimaste senza articoli visibili e le pagine del vecchio blog. Chi ha l'indirizzo esatto di un vecchio articolo lo legge ancora.
-* Nome al posto del logo: il nome del sito composto in caratteri prende il posto dell'immagine del logo (che resta salvata nel tema).
+* Logo in intestazione: il logo di contemporaryart.app (un'immagine nella libreria) al posto del nome in caratteri; spuntando «Logo in intestazione» si torna al nome in caratteri.
+* Anteprima per i social: gli articoli con un'immagine in evidenza dichiarano quell'immagine (og:image) quando Yoast non lo fa.
 * Fuori dai motori di ricerca: ciò che «Solo arte» nasconde riceve l'indicazione «noindex» ed esce dalla mappa del sito di Yoast SEO; gli indirizzi continuano a funzionare.
 * Due lingue: la versione inglese di un articolo o di una pagina è un contenuto a sé, abbinato all'originale italiano. In italiano si vedono solo i contenuti italiani; quelli inglesi stanno sotto /en/ (indice, categorie, tag, ricerca, feed). Le due versioni si rimandano l'una all'altra con un link in cima al testo, con la voce «English / Italiano» nel menu e, per i motori di ricerca, con i tag hreflang; le pagine inglesi dichiarano la loro lingua e mostrano l'interfaccia del tema in inglese.
 
@@ -27,6 +28,10 @@ La classe «caa-indice» su un blocco Gruppo compone titoli e liste come un indi
 Non cancella e non modifica nessun contenuto. Disattivando il plugin il sito torna esattamente com'era.
 
 == Changelog ==
+
+= 1.5.3 =
+* Logo di contemporaryart.app in intestazione (immagine della libreria); il nome in caratteri resta come ripiego.
+* Anteprima per i social dagli articoli con un'immagine in evidenza.
 
 = 1.5.2 =
 * Gli archivi di categoria senza descrizione per Yoast usano la descrizione scritta per la categoria.

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Contemporary Art — veste grafica
  * Description:       Veste "white cube" sopra il tema Koji, interruttore che mostra al pubblico solo i contenuti d'arte, articoli in italiano e in inglese. Si regola da Impostazioni → Contemporary Art; disattivando il plugin il sito torna com'era.
- * Version:           1.5.2
+ * Version:           1.5.3
  * Requires at least: 5.6
  * Requires PHP:      7.0
  * License:           MIT
@@ -13,9 +13,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CAA_VERSIONE', '1.5.2' );
+define( 'CAA_VERSIONE', '1.5.3' );
 
-/** Le spunte di Impostazioni → Contemporary Art (veste, logo_testo, solo_arte, fuori_dai_motori, bilingue): tutte accese finché non si spengono. */
+/** Il logo dell'intestazione: l'ID dell'immagine nella libreria di WordPress (logo di contemporaryart.app). Se l'immagine non c'è più, l'intestazione torna al nome in caratteri. */
+define( 'CAA_LOGO_ID', 526 );
+
+/** Le spunte di Impostazioni → Contemporary Art (veste, logo_immagine, solo_arte, fuori_dai_motori, bilingue): tutte accese finché non si spengono. */
 function caa_opzione( $nome ) {
 	$salvate = get_option( 'caa_opzioni', array() );
 	return isset( $salvate[ $nome ] ) ? (int) $salvate[ $nome ] : 1;
@@ -86,10 +89,14 @@ add_filter( 'theme_mod_koji_disable_fallback_image', 'caa_senza_immagine_di_rise
 
 /** Al posto dell'immagine del logo il tema scrive il nome del sito, che la veste compone in caratteri. Il logo resta salvato: nel pannello non cambia nulla. */
 function caa_senza_logo( $logo ) {
-	if ( is_admin() || is_customize_preview() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ! caa_opzione( 'veste' ) || ! caa_opzione( 'logo_testo' ) ) {
+	if ( is_admin() || is_customize_preview() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ! caa_opzione( 'veste' ) ) {
 		return $logo;
 	}
-	return false;
+	if ( ! caa_opzione( 'logo_immagine' ) ) {
+		return false;                                   // il nome del sito in caratteri
+	}
+	$id = (int) apply_filters( 'caa_logo_id', CAA_LOGO_ID );
+	return ( $id > 0 && 0 === strpos( (string) get_post_mime_type( $id ), 'image/' ) ) ? $id : false;
 }
 add_filter( 'theme_mod_custom_logo', 'caa_senza_logo' );
 
@@ -382,6 +389,44 @@ function caa_elenco_pagine( $pagine ) {
 }
 add_filter( 'get_pages', 'caa_elenco_pagine' );
 
+/* ---------- anteprima per i social ---------- */
+
+/**
+ * Yoast non dichiara l'immagine di anteprima degli articoli (og:image): quando manca, si aggiunge quella in evidenza.
+ * L'intestazione si raccoglie in un buffer, così si vede se Yoast l'ha già scritta.
+ */
+function caa_inizia_intestazione() {
+	ob_start();
+}
+function caa_finisci_intestazione() {
+	$testa = ob_get_clean();
+	echo false === $testa ? '' : caa_completa_social( $testa ); // phpcs:ignore -- l'intestazione del tema, già generata
+}
+function caa_completa_social( $testa ) {
+	if ( ! is_string( $testa ) || ! is_singular() || false !== strpos( $testa, 'property="og:image"' ) ) {
+		return $testa;
+	}
+	$id = (int) get_post_thumbnail_id( get_queried_object_id() );
+	$url = $id ? wp_get_attachment_url( $id ) : '';
+	if ( ! $url ) {
+		return $testa;
+	}
+	$meta = wp_get_attachment_metadata( $id );
+	$tag  = '<meta property="og:image" content="' . esc_url( $url ) . '" />' . "\n";
+	if ( ! empty( $meta['width'] ) ) {
+		$tag .= '<meta property="og:image:width" content="' . (int) $meta['width'] . '" />' . "\n";
+	}
+	if ( ! empty( $meta['height'] ) ) {
+		$tag .= '<meta property="og:image:height" content="' . (int) $meta['height'] . '" />' . "\n";
+	}
+	if ( false === strpos( $testa, 'name="twitter:image"' ) ) {
+		$tag .= '<meta name="twitter:image" content="' . esc_url( $url ) . '" />' . "\n";
+	}
+	return $testa . $tag;
+}
+add_action( 'wp_head', 'caa_inizia_intestazione', 0 );
+add_action( 'wp_head', 'caa_finisci_intestazione', 999 );
+
 /* ---------- per i motori di ricerca ---------- */
 
 /** Il titolo degli archivi lo compone Yoast in inglese («Mostre Archives»): sul sito italiano diventa «Mostre – archivio». */
@@ -431,7 +476,7 @@ add_filter( 'wpseo_opengraph_url', 'caa_indirizzo_sicuro', 5 );
 
 function caa_pulisci_opzioni( $valori ) {
 	$pulite = array();
-	foreach ( array( 'veste', 'logo_testo', 'solo_arte', 'fuori_dai_motori', 'bilingue' ) as $nome ) {
+	foreach ( array( 'veste', 'logo_immagine', 'solo_arte', 'fuori_dai_motori', 'bilingue' ) as $nome ) {
 		$pulite[ $nome ] = empty( $valori[ $nome ] ) ? 0 : 1;
 	}
 	foreach ( array_keys( caa_testi_predefiniti() ) as $nome ) {
@@ -464,10 +509,10 @@ function caa_pagina_impostazioni() {
 					<td><label><input type="checkbox" name="caa_opzioni[veste]" value="1" <?php checked( caa_opzione( 'veste' ) ); ?>> Usa la veste «white cube» (fondo bianco, testo nero, accento blu)</label></td>
 				</tr>
 				<tr>
-					<th scope="row">Nome al posto del logo</th>
+					<th scope="row">Logo in intestazione</th>
 					<td>
-						<label><input type="checkbox" name="caa_opzioni[logo_testo]" value="1" <?php checked( caa_opzione( 'logo_testo' ) ); ?>> Scrivi il nome del sito in caratteri al posto dell'immagine del logo</label>
-						<p class="description">Vale solo con la veste accesa. Il logo resta salvato nel tema: togliendo la spunta ricompare.</p>
+						<label><input type="checkbox" name="caa_opzioni[logo_immagine]" value="1" <?php checked( caa_opzione( 'logo_immagine' ) ); ?>> Mostra il logo di contemporaryart.app al posto del nome in caratteri</label>
+						<p class="description">Vale con la veste accesa. Togliendo la spunta torna il nome del sito scritto in caratteri.</p>
 					</td>
 				</tr>
 				<tr>

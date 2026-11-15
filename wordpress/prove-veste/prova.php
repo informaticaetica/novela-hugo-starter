@@ -188,7 +188,17 @@ verifica( 'widget senza doppioni', implode( ' ', $w['sidebar'] ), 'admin' === $m
 verifica( 'classi del body', implode( ' ', array_values( array_intersect( get_body_class(), array( 'caa-veste', 'caa-solo-arte', 'caa-en' ) ) ) ), 'spento' === $modo ? 'caa-veste' : 'caa-veste caa-solo-arte' );
 do_action( 'wp_enqueue_scripts' );
 verifica( 'foglio di stile in coda', wp_style_is( 'caa-veste', 'enqueued' ), true );
-verifica( 'nome al posto del logo (il pannello vede il logo)', (int) get_theme_mod( 'custom_logo' ), 'admin' === $modo ? 123 : 0 );
+$id_logo = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_status' => 'inherit', 'post_title' => 'logo-prova', 'guid' => 'https://prova.test/logo-prova.png' ), '', 0 );
+add_filter( 'caa_logo_id', function () use ( $id_logo ) { return $id_logo; } );
+verifica( 'logo in intestazione (il pannello vede il logo del tema)', (int) get_theme_mod( 'custom_logo' ), per_modo( $id_logo, 123, $id_logo, $id_logo ) );
+vai_a( array( 'p' => $I['D'] ) );
+update_post_meta( $I['D'], '_thumbnail_id', $id_logo );
+$GLOBALS['post'] = get_post( $I['D'] );
+verifica( 'anteprima social: og:image dall\'immagine in evidenza', substr_count( caa_completa_social( '<head></head>' ), 'property="og:image"' ), 1 );
+verifica( 'anteprima social: non si raddoppia se Yoast l\'ha scritta', substr_count( caa_completa_social( '<meta property="og:image" content="x" />' ), 'property="og:image"' ), 1 );
+delete_post_meta( $I['D'], '_thumbnail_id' );
+vai_a( array() );
+verifica( 'anteprima social: nessuna sulla home', caa_completa_social( '<head></head>' ), '<head></head>' );
 
 /* ===== per i motori di ricerca ===== */
 function noindex_su( $richiesta ) {
@@ -223,7 +233,7 @@ verifica( 'descrizione di un articolo: quella scritta a mano resta', apply_filte
 wp_update_post( array( 'ID' => $I['D'], 'post_excerpt' => '' ) );
 
 remove_all_filters( 'pre_option_caa_opzioni' );
-verifica( 'senza impostazioni salvate: tutte le spunte accese', caa_opzione( 'bilingue' ) . caa_opzione( 'veste' ) . caa_opzione( 'solo_arte' ) . caa_opzione( 'fuori_dai_motori' ) . caa_opzione( 'logo_testo' ), '11111' );
+verifica( 'senza impostazioni salvate: tutte le spunte accese', caa_opzione( 'bilingue' ) . caa_opzione( 'veste' ) . caa_opzione( 'solo_arte' ) . caa_opzione( 'fuori_dai_motori' ) . caa_opzione( 'logo_immagine' ), '11111' );
 
 echo $ko ? "\n$ko PROVE FALLITE ($modo)\n" : "\ntutte superate ($modo)\n";
 exit( $ko ? 1 : 0 );
