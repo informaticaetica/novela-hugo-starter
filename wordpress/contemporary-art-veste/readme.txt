@@ -1,7 +1,7 @@
 === Contemporary Art — veste grafica ===
 Requires at least: 5.6
 Tested up to: 6.9
-Stable tag: 1.5.0
+Stable tag: 1.5.2
 License: MIT
 
 Veste "white cube" sopra il tema Koji, interruttore "solo arte", articoli in italiano e in inglese.
@@ -27,6 +27,13 @@ La classe «caa-indice» su un blocco Gruppo compone titoli e liste come un indi
 Non cancella e non modifica nessun contenuto. Disattivando il plugin il sito torna esattamente com'era.
 
 == Changelog ==
+
+= 1.5.2 =
+* Gli archivi di categoria senza descrizione per Yoast usano la descrizione scritta per la categoria.
+
+= 1.5.1 =
+* Titolo degli archivi in italiano («Mostre – archivio») invece di «Mostre Archives».
+* Nome in inglese della categoria «Investire in arte» («Art investing»).
 
 = 1.5.0 =
 * Le due lingue tornano accese in partenza: ogni articolo ha la sua versione inglese separata. Tolto il supporto alle due lingue nella stessa pagina.

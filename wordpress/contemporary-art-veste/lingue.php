@@ -193,6 +193,7 @@ function caa_nomi_inglesi() {
 			'opere'    => 'Artworks',
 			'musei'    => 'Museums',
 			'gallerie' => 'Galleries',
+			'art-investing' => 'Art investing',
 		)
 	);
 }

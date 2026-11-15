@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Contemporary Art — veste grafica
  * Description:       Veste "white cube" sopra il tema Koji, interruttore che mostra al pubblico solo i contenuti d'arte, articoli in italiano e in inglese. Si regola da Impostazioni → Contemporary Art; disattivando il plugin il sito torna com'era.
- * Version:           1.5.0
+ * Version:           1.5.2
  * Requires at least: 5.6
  * Requires PHP:      7.0
  * License:           MIT
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CAA_VERSIONE', '1.5.0' );
+define( 'CAA_VERSIONE', '1.5.2' );
 
 /** Le spunte di Impostazioni → Contemporary Art (veste, logo_testo, solo_arte, fuori_dai_motori, bilingue): tutte accese finché non si spengono. */
 function caa_opzione( $nome ) {
@@ -384,6 +384,15 @@ add_filter( 'get_pages', 'caa_elenco_pagine' );
 
 /* ---------- per i motori di ricerca ---------- */
 
+/** Il titolo degli archivi lo compone Yoast in inglese («Mostre Archives»): sul sito italiano diventa «Mostre – archivio». */
+function caa_titolo_archivio( $titolo ) {
+	if ( ! caa_pubblico() || caa_in_inglese() || ! is_archive() || ! is_string( $titolo ) ) {
+		return $titolo;
+	}
+	return str_replace( ' Archives', ' – archivio', $titolo );
+}
+add_filter( 'wpseo_title', 'caa_titolo_archivio', 20 );
+
 /**
  * Descrizione della pagina (Yoast SEO): sulla home, la frase che dice che cos'è il sito, nella lingua della pagina;
  * su articoli e pagine senza una descrizione scritta a mano, il riassunto.
@@ -397,6 +406,12 @@ function caa_descrizione( $testo ) {
 		$riassunto = trim( wp_strip_all_tags( (string) get_post_field( 'post_excerpt', get_queried_object_id() ) ) );
 		if ( '' !== $riassunto ) {
 			return $riassunto;
+		}
+	}
+	if ( '' === trim( (string) $testo ) && is_category() ) {
+		$categoria = get_queried_object();                // archivio senza descrizione per Yoast: vale la descrizione della categoria
+		if ( $categoria instanceof WP_Term && '' !== trim( (string) $categoria->description ) ) {
+			return mb_substr( trim( wp_strip_all_tags( (string) $categoria->description ) ), 0, 155 );
 		}
 	}
 	return $testo;

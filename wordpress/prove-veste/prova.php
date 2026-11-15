@@ -92,6 +92,18 @@ verifica( 'get_categories() (indice della pagina Info)', implode( ' ', $cat ), p
 verifica( 'get_terms fields=ids: intatto', count( get_terms( array( 'taxonomy' => 'category', 'fields' => 'ids', 'hide_empty' => false ) ) ), 6 );
 verifica( 'categorie di un articolo nascosto: intatte', implode( ' ', wp_list_pluck( get_the_category( $I['F'] ), 'slug' ) ), 'ho-imparato marketing' );
 verifica( 'nome della categoria, in italiano', get_category_by_slug( 'mostre' )->name, 'Mostre' );
+vai_a( array( 'category_name' => 'mostre' ) );
+$titolo_archivio = apply_filters( 'wpseo_title', 'Mostre Archives - Contemporary Art' );
+verifica( 'titolo dell\'archivio in italiano (nel pannello resta com\'è)', $titolo_archivio, per_modo( 'Mostre – archivio - Contemporary Art', 'Mostre Archives - Contemporary Art', 'Mostre – archivio - Contemporary Art', 'Mostre – archivio - Contemporary Art' ) );
+vai_a( array() );
+verifica( 'nomi inglesi: art-investing', caa_nomi_inglesi()['art-investing'], 'Art investing' );
+vai_a( array( 'category_name' => 'mostre' ) );
+$id_mostre = get_category_by_slug( 'mostre' )->term_id;
+wp_update_term( $id_mostre, 'category', array( 'description' => '<p>Mostre spiegate, con <b>fonti</b>.</p>' ) );
+vai_a( array( 'category_name' => 'mostre' ) );
+verifica( 'descrizione dell\'archivio dalla categoria (senza Yoast)', apply_filters( 'wpseo_metadesc', '' ), 'Mostre spiegate, con fonti.' );
+wp_update_term( $id_mostre, 'category', array( 'description' => '' ) );
+vai_a( array() );
 verifica( 'link della categoria, in italiano', wp_parse_url( get_term_link( 'mostre', 'category' ), PHP_URL_PATH ), '/category/mostre/' );
 verifica( 'tag (altra tassonomia): intatti', is_array( get_terms( array( 'taxonomy' => 'post_tag', 'hide_empty' => false ) ) ), true );
 
