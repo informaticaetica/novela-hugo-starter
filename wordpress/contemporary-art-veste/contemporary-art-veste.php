@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Contemporary Art — veste grafica
  * Description:       Veste "white cube" sopra il tema Koji, interruttore che mostra al pubblico solo i contenuti d'arte, articoli in italiano e in inglese. Si regola da Impostazioni → Contemporary Art; disattivando il plugin il sito torna com'era.
- * Version:           1.5.3
+ * Version:           1.6.0
  * Requires at least: 5.6
  * Requires PHP:      7.0
  * License:           MIT
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CAA_VERSIONE', '1.5.3' );
+define( 'CAA_VERSIONE', '1.6.0' );
 
 /** Il logo dell'intestazione: l'ID dell'immagine nella libreria di WordPress (logo di contemporaryart.app). Se l'immagine non c'è più, l'intestazione torna al nome in caratteri. */
 define( 'CAA_LOGO_ID', 526 );
@@ -29,6 +29,8 @@ function caa_testi_predefiniti() {
 	return array(
 		'descrizione_it' => 'Contemporary Art promuove la conoscenza dell’arte internazionale: mostre, artisti e opere raccontati con chiarezza, in italiano e in inglese.',
 		'descrizione_en' => 'Contemporary Art promotes knowledge of international art: exhibitions, artists and artworks explained clearly, in English and Italian.',
+		'titolo_it'      => 'Contemporary Art – mostre, artisti e opere d’arte nel mondo',
+		'titolo_en'      => 'Contemporary Art – exhibitions, artists and artworks worldwide',
 	);
 }
 function caa_testo( $nome ) {
@@ -430,6 +432,35 @@ add_action( 'wp_head', 'caa_finisci_intestazione', 999 );
 /* ---------- per i motori di ricerca ---------- */
 
 /** Il titolo degli archivi lo compone Yoast in inglese («Mostre Archives»): sul sito italiano diventa «Mostre – archivio». */
+/** Titolo della home nella lingua della pagina (il motto del sito è uguale in italiano e in inglese e non dice di che cosa si parla). */
+function caa_titolo_home( $titolo ) {
+	if ( ! caa_pubblico() || ! is_home() || is_paged() ) {
+		return $titolo;
+	}
+	$mio = caa_testo( caa_in_inglese() ? 'titolo_en' : 'titolo_it' );
+	return '' !== $mio ? $mio : $titolo;
+}
+add_filter( 'wpseo_title', 'caa_titolo_home', 20 );
+add_filter( 'wpseo_opengraph_title', 'caa_titolo_home', 20 );
+add_filter( 'wpseo_twitter_title', 'caa_titolo_home', 20 );
+
+/** Scritte rimaste in inglese nelle pagine italiane: la colonna laterale («Recent Posts») e il titolo dei pulsanti di condivisione. */
+function caa_colonna_italiana( $testo ) {
+	if ( ! caa_pubblico() || caa_in_inglese() || ! is_string( $testo ) ) {
+		return $testo;
+	}
+	return strtr( $testo, array( 'Recent Posts' => 'Articoli recenti', 'Archives' => 'Archivio' ) );
+}
+add_filter( 'widget_block_content', 'caa_colonna_italiana' );
+
+function caa_condividi_italiano( $testo ) {
+	if ( ! caa_pubblico() || caa_in_inglese() || ! is_string( $testo ) ) {
+		return $testo;
+	}
+	return str_replace( 'Share this...', 'Condividi', $testo );
+}
+add_filter( 'the_content', 'caa_condividi_italiano', 999 );
+
 function caa_titolo_archivio( $titolo ) {
 	if ( ! caa_pubblico() || caa_in_inglese() || ! is_archive() || ! is_string( $titolo ) ) {
 		return $titolo;
@@ -546,6 +577,17 @@ function caa_pagina_impostazioni() {
 				<tr>
 					<th scope="row"><label for="caa-descrizione-en">Che cos'è il sito (inglese)</label></th>
 					<td><input type="text" class="large-text" id="caa-descrizione-en" name="caa_opzioni[descrizione_en]" maxlength="320" value="<?php echo esc_attr( caa_testo( 'descrizione_en' ) ); ?>"></td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="caa-titolo-it">Titolo della home (italiano)</label></th>
+					<td>
+						<input type="text" class="large-text" id="caa-titolo-it" name="caa_opzioni[titolo_it]" maxlength="120" value="<?php echo esc_attr( caa_testo( 'titolo_it' ) ); ?>">
+						<p class="description">Il titolo che i motori di ricerca mostrano per la prima pagina. Meglio entro 60 caratteri. Vuoto: resta quello di prima.</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="caa-titolo-en">Titolo della home (inglese)</label></th>
+					<td><input type="text" class="large-text" id="caa-titolo-en" name="caa_opzioni[titolo_en]" maxlength="120" value="<?php echo esc_attr( caa_testo( 'titolo_en' ) ); ?>"></td>
 				</tr>
 			</table>
 			<?php submit_button(); ?>

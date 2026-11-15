@@ -92,6 +92,13 @@ verifica( 'get_categories() (indice della pagina Info)', implode( ' ', $cat ), p
 verifica( 'get_terms fields=ids: intatto', count( get_terms( array( 'taxonomy' => 'category', 'fields' => 'ids', 'hide_empty' => false ) ) ), 6 );
 verifica( 'categorie di un articolo nascosto: intatte', implode( ' ', wp_list_pluck( get_the_category( $I['F'] ), 'slug' ) ), 'ho-imparato marketing' );
 verifica( 'nome della categoria, in italiano', get_category_by_slug( 'mostre' )->name, 'Mostre' );
+vai_a( array() );
+verifica( 'titolo della home, in italiano', apply_filters( 'wpseo_title', 'Titolo di prima' ), per_modo( 'Contemporary Art – mostre, artisti e opere d’arte nel mondo', 'Titolo di prima', 'Contemporary Art – mostre, artisti e opere d’arte nel mondo', 'Contemporary Art – mostre, artisti e opere d’arte nel mondo' ) );
+verifica( 'colonna laterale in italiano', caa_colonna_italiana( '<h2>Recent Posts</h2>' ), per_modo( '<h2>Articoli recenti</h2>', '<h2>Recent Posts</h2>', '<h2>Articoli recenti</h2>', '<h2>Articoli recenti</h2>' ) );
+verifica( 'condivisione in italiano (e «Archives» negli articoli resta)', caa_condividi_italiano( 'Share this... National Archives' ), per_modo( 'Condividi National Archives', 'Share this... National Archives', 'Condividi National Archives', 'Condividi National Archives' ) );
+vai_a( array( 'caa_en' => 1 ) );
+verifica( 'titolo della home, in inglese', apply_filters( 'wpseo_title', 'Titolo di prima' ), per_modo( 'Contemporary Art – exhibitions, artists and artworks worldwide', 'Titolo di prima', 'Contemporary Art – exhibitions, artists and artworks worldwide', 'Contemporary Art – mostre, artisti e opere d’arte nel mondo' ) );
+verifica( 'colonna laterale in inglese: resta com\'è', caa_colonna_italiana( '<h2>Recent Posts</h2>' ), per_modo( '<h2>Recent Posts</h2>', '<h2>Recent Posts</h2>', '<h2>Recent Posts</h2>', '<h2>Articoli recenti</h2>' ) );
 vai_a( array( 'category_name' => 'mostre' ) );
 $titolo_archivio = apply_filters( 'wpseo_title', 'Mostre Archives - Contemporary Art' );
 verifica( 'titolo dell\'archivio in italiano (nel pannello resta com\'è)', $titolo_archivio, per_modo( 'Mostre – archivio - Contemporary Art', 'Mostre Archives - Contemporary Art', 'Mostre – archivio - Contemporary Art', 'Mostre – archivio - Contemporary Art' ) );

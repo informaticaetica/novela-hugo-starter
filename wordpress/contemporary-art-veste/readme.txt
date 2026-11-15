@@ -1,7 +1,7 @@
 === Contemporary Art — veste grafica ===
 Requires at least: 5.6
 Tested up to: 6.9
-Stable tag: 1.5.3
+Stable tag: 1.6.0
 License: MIT
 
 Veste "white cube" sopra il tema Koji, interruttore "solo arte", articoli in italiano e in inglese.
@@ -28,6 +28,10 @@ La classe «caa-indice» su un blocco Gruppo compone titoli e liste come un indi
 Non cancella e non modifica nessun contenuto. Disattivando il plugin il sito torna esattamente com'era.
 
 == Changelog ==
+
+= 1.6.0 =
+* Titolo della home in italiano e in inglese (modificabile nelle impostazioni), al posto del motto uguale per entrambe le lingue.
+* Nel sito italiano, «Recent Posts» diventa «Articoli recenti» e «Share this...» diventa «Condividi».
 
 = 1.5.3 =
 * Logo di contemporaryart.app in intestazione (immagine della libreria); il nome in caratteri resta come ripiego.
