@@ -1,0 +1,9 @@
+Backup di contemporaryart.app del 2026-11-15
+Articoli pubblici: 55
+Pagine pubbliche: 19
+Categorie: 8
+Tag: 59
+Media (solo dati): 79
+
+Non inclusi: bozze, articoli privati, file dei media, impostazioni di WordPress.
+Il codice dei plugin è nel repository: wordpress/contemporary-art-veste e wordpress/notte-in-galleria.
