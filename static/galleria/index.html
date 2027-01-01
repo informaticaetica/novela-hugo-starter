@@ -80,6 +80,22 @@
   .brani { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:6px 0; }
   .brani button { font-size:13px; padding:5px 12px; }
   #tocchi { position:absolute; bottom:14px; left:50%; transform:translateX(-50%); z-index:3; display:none; }
+  html,body { overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
+  /* telefono e tablet: il gioco occupa tutto lo schermo (niente riquadro 3:2), comandi più grandi, niente partita a due */
+  body.touch #wrap { justify-content:flex-start; }
+  body.touch #hud { width:100vw; padding:3px 8px; font-size:12px; gap:6px; }
+  body.touch #palco { width:100vw; aspect-ratio:auto; flex:1 1 0; min-height:0; }
+  body.touch button.mini { font-size:14px; padding:7px 12px; }
+  body.touch #attrezzi { bottom:12px; right:12px; }
+  body.touch #m2 { display:none; }
+  body.touch #intro .scheda, body.touch #briefing .scheda, body.touch #fine .scheda { max-width:720px; }
+  #ruota { display:none; position:fixed; inset:0; z-index:50; background:var(--notte); color:var(--carta); flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; }
+  #ruota .tel { width:64px; height:104px; border:4px solid var(--oro); border-radius:12px; margin:0 auto 22px; animation:ruota 2.4s ease-in-out infinite; }
+  #ruota .tel::after { content:''; display:block; width:18px; height:4px; border-radius:2px; background:var(--oro); margin:6px auto 0; }
+  @keyframes ruota { 0%,25% { transform:rotate(0); } 60%,100% { transform:rotate(-90deg); } }
+  @media (orientation:portrait) and (max-width:700px) { body.touch #ruota { display:flex; } }
+  @media (max-height:480px) { .velo { padding:8px; } h1 { font-size:26px; } h2 { margin:10px 0 2px; } p { margin:4px 0; } #stemma { width:132px; height:auto; }
+    button { margin-top:6px; padding:7px 16px; } button.ruolo { width:200px; padding:6px 8px 8px; } button.ruolo canvas { width:56px; height:56px; } #ruoli { margin:4px 0; } #notti { margin:8px 0 4px; } }
 </style>
 </head>
 <body>
@@ -119,6 +135,7 @@
     <div class="brani"></div>
     <p class="piccolo">Opere di pubblico dominio, riproduzioni da Wikimedia Commons.</p>
     <button class="sec" id="apriCat">Catalogo delle opere</button><button class="sec" id="rivedi">Rivedi l’intro</button>
+    <button class="sec" id="bGrafica">Grafica</button><button class="sec" id="bPieno" style="display:none">Schermo intero</button>
   </div></div>
 
   <div class="velo" id="briefing"><div class="scheda">
@@ -159,6 +176,7 @@
     <button id="chiudiCat">Chiudi</button>
   </div></div>
 </div>
+<div id="ruota"><div class="tel"></div><p style="font-size:20px">Ruota il telefono in orizzontale per giocare.</p><p class="piccolo">Se non si gira, attiva la rotazione automatica dello schermo. Il gioco aspetta.</p></div>
 
 <script src="three.min.js"></script>
 <script src="three.post.js"></script>
@@ -245,6 +263,8 @@ const CHIAVE = 'notteInGalleria.v1';
 let salva = { classifica: { 1: [], 2: [] }, migliori: { 1: [], 2: [] }, sbloccate: 1, schede: QUADRI.map(() => false), muto: false, brano: 0 };
 try { const s = JSON.parse(localStorage.getItem(CHIAVE)); if (s && s.classifica && s.schede) salva = Object.assign(salva, s); } catch (e) {}
 const registra = () => { try { localStorage.setItem(CHIAVE, JSON.stringify(salva)); } catch (e) {} };
+const COARSE = 'ontouchstart' in window && !!window.matchMedia && matchMedia('(pointer: coarse)').matches;   // telefono o tablet
+if (COARSE && salva.semplice === undefined) salva.semplice = true;                                        // sui telefoni si parte con la grafica leggera
 
 /* ---------- mappa ---------- */
 const T = 40, MW = 24, MH = 16;
@@ -1100,7 +1120,7 @@ function passoFilm(dt) {
 /* ---------- disegno 3D ---------- */
 const U = 1 / T, ALT = 4;                       // 1 casella della mappa = 1 unità
 const rend = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
-rend.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+rend.setPixelRatio(Math.min(window.devicePixelRatio || 1, COARSE ? (salva.semplice ? 1 : 1.5) : 2));
 rend.outputEncoding = THREE.sRGBEncoding; rend.toneMapping = THREE.ACESFilmicToneMapping; rend.toneMappingExposure = 1.0;
 rend.shadowMap.enabled = true; rend.shadowMap.type = THREE.PCFSoftShadowMap;
 const scena = new THREE.Scene(); scena.background = new THREE.Color(0x04040a); scena.fog = new THREE.Fog(0x04040a, 7, 28);
@@ -1483,6 +1503,9 @@ try {
   composer.addPass(finale);
 } catch (e) { composer = null; }
 let lw = 0, lh = 0;
+function risoluzione() { rend.setPixelRatio(Math.min(window.devicePixelRatio || 1, COARSE ? (salva.semplice ? 1 : 1.5) : 2)); lw = 0; }
+function graficaEtichetta() { $('bGrafica').textContent = 'Grafica: ' + (salva.semplice ? 'semplice' : 'completa'); }
+function cambiaGrafica() { salva.semplice = !salva.semplice; registra(); risoluzione(); graficaEtichetta(); messaggio(salva.semplice ? 'Grafica semplice' : 'Grafica completa'); }
 function disegna() {
   const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || !dinamici) return;
   if (w !== lw || h !== lh) { rend.setSize(w, h, false); if (composer) composer.setSize(w, h); lw = w; lh = h; }
@@ -1566,7 +1589,8 @@ function radar(lamp) {
 let prima = 0;
 function ciclo(t) {
   const dt = Math.min(0.05, (t - prima) / 1000 || 0); prima = t;
-  if (stato === 'gioco') passo(dt); else if (stato === 'film') passoFilm(dt);
+  const fermo = document.body.classList.contains('touch') && innerWidth <= 700 && innerHeight > innerWidth;      // telefono in verticale: il gioco aspetta
+  if (!fermo) { if (stato === 'gioco') passo(dt); else if (stato === 'film') passoFilm(dt); }
   if (stato !== 'gioco' && mouseDentro) liberaMouse();
   if (quadri) disegna();
   requestAnimationFrame(ciclo);
@@ -1610,6 +1634,9 @@ function disegnaMenu() {
     const n = document.createElement('span'); n.textContent = aperta ? N.nome : 'Chiusa';
     const st = document.createElement('small'); st.textContent = v ? '★'.repeat(v.s) + '☆'.repeat(3 - v.s) + ' · ' + v.p : aperta ? '☆☆☆' : 'vinci la notte prima';
     b.append(t, n, st); b.onclick = () => briefing(i); box.appendChild(b); });
+  if (document.body.classList.contains('touch')) { $('aiuto').textContent = 'Leva in basso a sinistra per muoverti (a fondo corsa corri); trascina un dito sul gioco per guardarti intorno. '
+    + (daStruzzo ? 'Tieni premuto «Statua» per restare immobile · fermati davanti a un’opera per ammirarla · corri addosso ai ladri per beccarli.' : 'Vicino a un quadro compare «Guarda il quadro» · in basso a destra trovi gli attrezzi · «Luci» accende le luci.')
+    + ' ♪ audio sì/no · ⏭ cambia musica.'; return; }
   $('aiuto').textContent = 'W/↑ avanti, S/↓ indietro, ←·→ o A·D per girarti, Shift per correre finché hai fiato. Un clic nel gioco aggancia il mouse: giri la visuale, A·D diventano passi laterali, la rotella avvicina o allontana, Esc lo libera. '
     + (daStruzzo ? 'Tieni premuto E, Spazio o il tasto del mouse per fare la statua · fermati davanti a un’opera per ammirarla · corri addosso ai ladri per beccarli. In due, a schermo diviso: il primo usa WASD, E e lo Shift di sinistra; il secondo le frecce, Invio e lo Shift di destra.'
       : 'E, Spazio o un clic per guardare un quadro · Q luci · 1 2 3 attrezzi. In due, a schermo diviso: il primo usa WASD, E, 1 2 3 e lo Shift di sinistra; il secondo le frecce, Invio, 8 9 0 e lo Shift di destra.')
@@ -1659,7 +1686,7 @@ addEventListener('keydown', e => {
   if (stato === 'gioco' && !e.repeat) { const due = custodi[modo === 2 ? 1 : 0];
     if (k === '1') fischia(custodi[0]); if (k === '2') semina(custodi[0]); if (k === '3') transenna(custodi[0]);
     if (k === '8') fischia(due); if (k === '9') semina(due); if (k === '0') transenna(due); }
-  if (k === 'g') { salva.semplice = !salva.semplice; registra(); messaggio(salva.semplice ? 'Grafica semplice' : 'Grafica completa'); }
+  if (k === 'g') cambiaGrafica();
   if (k === 'm') muto();
   if (k === 'n' && !e.repeat) prossimoBrano();
   if (k === 'Escape') { if (stato === 'vista') chiudi(); if (stato === 'film') fineFilm(); $('catalogo').classList.remove('on'); }
@@ -1706,6 +1733,12 @@ $('menu').onclick = menu; $('chiudi').onclick = chiudi; $('guarda').onclick = gu
 $('bLuci').onclick = accendi; $('bMuto').onclick = () => { audio(); muto(); }; $('bBrano').onclick = prossimoBrano;
 $('apriCat').onclick = $('apriCat2').onclick = apriCatalogo; $('chiudiCat').onclick = () => $('catalogo').classList.remove('on');
 if (salva.muto) $('bMuto').textContent = '♪̸';
+$('bGrafica').onclick = cambiaGrafica; graficaEtichetta();
+{ const el = document.documentElement, pieno = () => document.fullscreenElement || document.webkitFullscreenElement;       // schermo intero (non c'è su iPhone: lì si gioca dalla scheda aperta a parte)
+  if ((el.requestFullscreen || el.webkitRequestFullscreen) && document.fullscreenEnabled !== false) $('bPieno').style.display = '';
+  $('bPieno').onclick = () => { try { if (pieno()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el), blocca = () => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (x) {} };
+    if (r && r.then) r.then(blocca).catch(() => {}); else blocca(); } catch (x) {} }; }
 icone(); disegnaMenu(); disegnaBrani();
 addEventListener('pointerdown', audio); addEventListener('keydown', audio);      // la musica parte al primo gesto
 

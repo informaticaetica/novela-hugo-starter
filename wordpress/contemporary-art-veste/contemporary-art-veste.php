@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Contemporary Art — veste grafica
  * Description:       Veste "white cube" sopra il tema Koji, interruttore che mostra al pubblico solo i contenuti d'arte, articoli in italiano e in inglese. Si regola da Impostazioni → Contemporary Art; disattivando il plugin il sito torna com'era.
- * Version:           1.7.0
+ * Version:           1.7.1
  * Requires at least: 5.6
  * Requires PHP:      7.0
  * License:           MIT
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CAA_VERSIONE', '1.7.0' );
+define( 'CAA_VERSIONE', '1.7.1' );
 
 /** Il logo dell'intestazione: l'ID dell'immagine nella libreria di WordPress (logo di contemporaryart.app). Se l'immagine non c'è più, l'intestazione torna al nome in caratteri. */
 define( 'CAA_LOGO_ID', 526 );
@@ -46,8 +46,9 @@ require_once __DIR__ . '/lingue.php';
 
 /** Pagine che parlano d'altro (vecchio blog): con "solo arte" spariscono da menu ed elenchi, ma restano raggiungibili dal loro indirizzo. */
 function caa_pagine_escluse() {
-	// Mucca Gialla, Analfabetismo funzionale, Gym, Laboratorio digitale a Sapri, Cilento, APPO, Bravi cittadini, Psicologia aperta, Da scoprire, Eccellenze.
-	return array_map( 'intval', apply_filters( 'caa_pagine_escluse', array( 47, 109, 192, 357, 294, 319, 322, 380, 119, 122 ) ) );
+	// Mucca Gialla, Analfabetismo funzionale, Gym, Laboratorio digitale a Sapri, Cilento, APPO, Bravi cittadini, Psicologia aperta, Da scoprire, Eccellenze,
+	// e la sezione riservata Accardi (pagina madre e «Notte in galleria»): protette da password, fuori da menu, ricerca, mappa del sito e motori.
+	return array_map( 'intval', apply_filters( 'caa_pagine_escluse', array( 47, 109, 192, 357, 294, 319, 322, 380, 119, 122, 542, 468 ) ) );
 }
 
 /** Gli articoli scritti da questa data in poi sono quelli d'arte; quelli più vecchi si vedono solo se stanno in una categoria d'arte. */
